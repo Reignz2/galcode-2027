@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gal code - New Year Countdown</title>
+    <link rel="icon" href="images/galcode.jpeg" />
+    <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-theme="plum" class="locked">
+    <!-- Password Gate Overlay -->
+    <div id="auth-gate" class="auth-gate" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+        <form id="auth-form" class="auth-card">
+            <img src="images/galcode.jpeg" alt="Gal code" class="auth-logo" />
+            <h1 id="auth-title">#Gal code 💋</h1>
+            <p class="auth-subtitle">Create your own happiness — enter the group password to open.</p>
+            <input type="password" id="auth-password-input" class="auth-input" placeholder="Enter password" autocomplete="current-password" required />
+            <p id="auth-error" class="auth-error" hidden>Incorrect password. Try again.</p>
+            <button type="submit" class="btn-gold auth-submit">Unlock Page</button>
+        </form>
+    </div>
+
+    <div id="app-shell" class="app-shell">
+        <canvas id="confetti-canvas"></canvas>
+        <header class="hero">
+            <div class="toolbar-top">
+                <div class="theme-switcher" role="group" aria-label="Color theme presets">
+                    <button type="button" class="theme-btn active" data-theme="plum">Plum &amp; Champagne</button>
+                    <button type="button" class="theme-btn" data-theme="terracotta">Terracotta &amp; Cream</button>
+                    <button type="button" class="theme-btn" data-theme="teal">Teal &amp; Coral</button>
+                </div>
+                <div class="toolbar-right">
+                    <button type="button" id="lang-toggle-btn" class="lang-toggle-btn">عربي / English</button>
+                    <button type="button" id="lock-page-btn" class="lang-toggle-btn" title="Lock page">Lock</button>
+                    <button type="button" id="reset-defaults-btn" class="lang-toggle-btn" title="Reset saved data to defaults">Reset Defaults</button>
+                </div>
+            </div>
+            <div class="brand-lockup">
+                <img src="images/galcode.jpeg" alt="Gal code logo" class="brand-logo" />
+                <div class="brand-meta">
+                    <span class="brand-name">#Gal code 💋</span>
+                    <span class="brand-members">Aminah, Mariam, Faridah, Sophia, Firdaus</span>
+                </div>
+            </div>
+            <p class="bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
+            <h1 id="hero-title">#Gal code 💋</h1>
+            <p id="hero-subtitle" class="subtitle">Create your own happiness</p>
+
+            <h2 id="countdown-heading">Countdown</h2>
+            <div id="countdown" class="countdown-grid">
+                <div class="countdown-box">
+                    <span id="cd-months" class="countdown-num">0</span>
+                    <span class="countdown-label" data-en="Months" data-ar="أشهر">Months</span>
+                </div>
+                <div class="countdown-box">
+                    <span id="cd-weeks" class="countdown-num">0</span>
+                    <span class="countdown-label" data-en="Weeks" data-ar="أسابيع">Weeks</span>
+                </div>
+                <div class="countdown-box">
+                    <span id="cd-days" class="countdown-num">0</span>
+                    <span class="countdown-label" data-en="Days" data-ar="أيام">Days</span>
+                </div>
+                <div class="countdown-box">
+                    <span id="cd-hours" class="countdown-num">00</span>
+                    <span class="countdown-label" data-en="Hours" data-ar="ساعات">Hours</span>
+                </div>
+                <div class="countdown-box">
+                    <span id="cd-minutes" class="countdown-num">00</span>
+                    <span class="countdown-label" data-en="Minutes" data-ar="دقائق">Minutes</span>
+                </div>
+                <div class="countdown-box">
+                    <span id="cd-seconds" class="countdown-num">00</span>
+                    <span class="countdown-label" data-en="Seconds" data-ar="ثوانٍ">Seconds</span>
+                </div>
+            </div>
+            <div id="milestone-banner" class="milestone-banner" hidden>
+                Alhamdulillah—Welcome to the New Year! Create your own happiness — Gal code (Aminah, Mariam, Faridah, Sophia, Firdaus). Ameen.
+            </div>
+            <div class="hero-actions">
+                <button id="celebrate-btn" class="btn-gold" type="button">Say Ameen &amp; Celebrate</button>
+            </div>
+        </header>
+        <main class="container">
+
+            <!--Single Group Card (All 5 Members)-->
+            <section class="couples-grid single-card-grid">
+                <div class="card group-card">
+                    <div class="photo-frame">
+                        <img id="img-couple-1" src="images/galcode.jpeg" alt="Gal code — Aminah, Mariam, Faridah, Sophia & Firdaus" />
+                    </div>
+                    <h2>Aminah, Mariam, Faridah, Sophia &amp; Firdaus</h2>
+                    <p id="tribute-1" contenteditable="true" class="tribute-text">
+                        Create your own happiness — may Allah bless Gal code with peace, growth, laughter, and barakah in the New Year.
+                    </p>
+                    <div class="photo-actions">
+                        <label class="btn-outline">
+                            Upload Photo
+                            <input type="file" accept="image/*" hidden onchange="previewImage(event, 'img-couple-1')" />
+                        </label>
+                        <button type="button" id="delete-couple-1-btn" class="btn-outline btn-danger-outline" disabled title="Only uploaded photos can be deleted">Remove Uploaded</button>
+                    </div>
+                </div>
+            </section>
+
+            <!--Audio Message Section-->
+            <section class="card audio-section">
+                <h2 id="audio-heading">Special Audio Messages</h2>
+                <p id="audio-desc">Include your name, then upload or record a voice note.</p>
+                <div class="audio-meta-inputs">
+                    <input type="text" id="voice-speaker-input" class="gallery-caption-input" placeholder="Your name (e.g., Aminah, Mariam, Faridah, Sophia, Firdaus)" />
+                </div>
+                <div class="audio-controls">
+                    <label class="btn-outline">
+                        Upload Voice Note
+                        <input type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.opus,.webm,.3gp" hidden id="audio-upload" />
+                    </label>
+                    <button id="record-btn" class="btn-gold" type="button">Start Recording</button>
+                    <span id="record-timer" class="record-timer">00:00</span>
+                    <button id="speed-toggle-btn" class="btn-outline" type="button" title="Toggle playback speed">Speed: 1x</button>
+                    <button id="download-audio-btn" class="btn-outline" type="button">Download Latest</button>
+                    <button id="reset-audio-btn" class="btn-outline btn-danger-outline" type="button">Clear All Audios</button>
+                </div>
+                <audio id="audio-player" controls></audio>
+                <div id="voice-notes-list" class="voice-notes-list"></div>
+            </section>
+
+            <!--Shared Songs Library-->
+            <section class="card audio-section">
+                <h2>Shared Songs Library</h2>
+                <p>Include your name, then upload a song.</p>
+                <div class="audio-meta-inputs">
+                    <input type="text" id="song-uploader-input" class="gallery-caption-input" placeholder="Your name (e.g., Aminah, Mariam, Faridah, Sophia, Firdaus)" />
+                    <label class="btn-gold">
+                        + Upload Song
+                        <input type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.opus,.webm,.flac" hidden id="song-upload-input" />
+                    </label>
+                </div>
+                <div id="songs-list" class="voice-notes-list"></div>
+            </section>
+
+            <!--2026 Memories Gallery-->
+            <section class="card gallery-section">
+                <h2 id="gallery-heading">Our 2026 Memories</h2>
+                <div class="gallery-controls">
+                    <input type="text" id="gallery-caption-input" class="gallery-caption-input" placeholder="Optional caption for added photos (e.g., Weekend hangout)" />
+                    <label class="btn-outline">
+                        Add Photos to Gallery
+                        <input type="file" accept="image/*" multiple hidden id="gallery-upload" />
+                    </label>
+                    <button id="clear-gallery-btn" class="btn-outline btn-danger-outline" type="button">Clear Gallery</button>
+                </div>
+                <div id="gallery-grid" class="gallery-grid"></div>
+            </section>
+
+            <!--Personal Wishes & Notes Wall-->
+            <section class="card wishes-section">
+                <h2 id="wishes-heading">2026 Gratitude &amp; New Year Wishes Wall</h2>
+                <p id="wishes-desc">Leave a short reflection on what you are grateful to Allah for in 2026 or a wish for the New Year.</p>
+                <div class="prompt-chips" id="prompt-chips">
+                    <button type="button" class="prompt-chip" data-prompt="Alhamdulillah for every blessing in 2026. Create your own happiness — may the new year bring peace and barakah to Gal code.">+ Gratitude</button>
+                    <button type="button" class="prompt-chip" data-prompt="May Allah protect Aminah, Mariam, Faridah, Sophia, and Firdaus, strengthen Gal code, and grant us success in dunya and akhirah.">+ Du'a for All</button>
+                    <button type="button" class="prompt-chip" data-prompt="Thank you Allah for good health, laughter, and sisterhood throughout 2026. Ameen.">+ Good Health</button>
+                </div>
+                <div class="wish-form">
+                    <input type="text" id="wish-name" placeholder="Your name (e.g., Aminah, Mariam, Faridah, Sophia, Firdaus)" />
+                    <textarea id="wish-text" rows="5" placeholder="Write your gratitude note or du'a..."></textarea>
+                    <button id="add-wish-btn" class="btn-gold" type="button">Post Note</button>
+                </div>
+                <div class="wish-actions">
+                    <button id="copy-wishes-btn" class="btn-outline" type="button">Copy Notes</button>
+                    <button id="download-wishes-btn" class="btn-outline" type="button">Download Notes</button>
+                    <button id="export-backup-btn" class="btn-outline" type="button">Export Backup (.json)</button>
+                    <label class="btn-outline" title="Restore saved tributes, gallery, and notes from a backup JSON file">
+                        Import Backup
+                        <input type="file" id="import-backup-input" accept=".json,application/json" hidden />
+                    </label>
+                    <button id="clear-wishes-btn" class="btn-outline btn-danger-outline" type="button">Clear All Notes</button>
+                </div>
+                <div id="wishes-list" class="wishes-list"></div>
+            </section>
+
+            <!--Closing Du'a-->
+            <section class="card dua-card">
+                <h2 id="dua-heading">Closing Du'a</h2>
+                <p id="dua-text">
+                    O Allah, thank you for carrying us through 2026. Grant Gal code — Aminah, Mariam, Faridah, Sophia, and Firdaus —
+                    steadfast faith, good health, strong sisterhood, and success in this life and the Hereafter. Ameen.
+                </p>
+            </section>
+        </main>
+
+        <footer class="site-footer">
+            <div class="footer-inner">
+                <span class="footer-handle">#Gal code 💋</span>
+                <span class="footer-sep">•</span>
+                <span>Create your own happiness — Aminah, Mariam, Faridah, Sophia, Firdaus</span>
+                <span class="footer-sep">•</span>
+                <span>2026 → Next Year</span>
+            </div>
+        </footer>
+
+        <!--Photo Click Lightbox-->
+        <div id="lightbox" class="lightbox" aria-hidden="true">
+            <button id="lightbox-close" class="lightbox-close" type="button" aria-label="Close photo">&times;</button>
+            <button id="lightbox-prev" class="lightbox-nav lightbox-prev" type="button" aria-label="Previous photo">&#8249;</button>
+            <div class="lightbox-stage">
+                <img id="lightbox-img" class="lightbox-img" src="" alt="Enlarged photo preview" />
+                <p id="lightbox-caption" class="lightbox-caption"></p>
+                <div class="lightbox-actions">
+                    <button id="lightbox-edit-caption" class="btn-outline lightbox-download" type="button">Edit Caption</button>
+                    <button id="lightbox-download" class="btn-outline lightbox-download" type="button">Save Image</button>
+                    <button id="lightbox-delete" class="btn-outline btn-danger-outline lightbox-download" type="button">Delete Photo</button>
+                </div>
+                <p id="lightbox-hint" class="lightbox-hint">Use ← / → keys or swipe on mobile • Esc to close</p>
+            </div>
+            <button id="lightbox-next" class="lightbox-nav lightbox-next" type="button" aria-label="Next photo">&#8250;</button>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import {
+            getFirestore,
+            doc,
+            getDoc,
+            setDoc,
+            getDocs,
+            collection,
+            addDoc,
+            deleteDoc,
+            onSnapshot,
+            query,
+            orderBy
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDfq6Cw-qxPHQOTWE37eQNrClWnckOiPII",
+            authDomain: "alhamdulillah-for-love-square.firebaseapp.com",
+            projectId: "alhamdulillah-for-love-square",
+            storageBucket: "alhamdulillah-for-love-square.firebasestorage.app",
+            messagingSenderId: "723787481669",
+            appId: "1:723787481669:web:867cb95ca581c99000192c",
+            measurementId: "G-7MPGXRX153"
+        };
+
+        const cloudinaryConfig = {
+            cloudName: "mhxdbnzc",
+            uploadPreset: "love_square_unsigned"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        window.LoveSquareCloud = {
+            db,
+            firestore: {
+                doc,
+                getDoc,
+                setDoc,
+                getDocs,
+                collection,
+                addDoc,
+                deleteDoc,
+                onSnapshot,
+                query,
+                orderBy
+            },
+            cloudinary: cloudinaryConfig,
+            async uploadToCloudinary(fileOrBlob, resourceType = "auto", fileName = "") {
+                const formData = new FormData();
+                if (fileName) {
+                    formData.append("file", fileOrBlob, fileName);
+                } else {
+                    formData.append("file", fileOrBlob);
+                }
+                formData.append("upload_preset", cloudinaryConfig.uploadPreset);
+
+                const endpoint = `https://api.cloudinary.com/v1_1/${cloudinaryConfig.cloudName}/${resourceType}/upload`;
+                const response = await fetch(endpoint, {
+                    method: "POST",
+                    body: formData
+                });
+                const data = await response.json();
+                if (!response.ok || !data.secure_url) {
+                    throw new Error(data.error?.message || "Cloudinary upload failed.");
+                }
+                if (data.resource_type === "video" && /\.(webm|ogg)$/i.test(data.secure_url)) {
+                    return data.secure_url
+                        .replace("/upload/", "/upload/f_mp3/")
+                        .replace(/\.(webm|ogg)$/i, ".mp3");
+                }
+                return data.secure_url;
+            }
+        };
+    </script>
+    <script src="script.js"></script>
+</body>
+</html>
