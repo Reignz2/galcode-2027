@@ -279,7 +279,6 @@ function mergeSnapshotItems(remoteItems, localItems, getKey, pendingKeyFn, sortF
         const key = getKey(local);
         if (!key) continue;
         localByKey.set(key, local);
-        // Keep local items with local media or pending sync so refresh never drops them
         if (pendingCloudIds.has(pendingKeyFn(local, key)) || local.dbKey) {
             byKey.set(key, local);
         }
@@ -650,13 +649,24 @@ const voiceNotesList = document.getElementById("voice-notes-list");
 const recordBtn = document.getElementById("record-btn");
 const recordTimerEl = document.getElementById("record-timer");
 
-let savedVoiceNotes = JSON.parse(localStorage.getItem(STORAGE_KEYS.voiceNotes)) || [];
+let savedVoiceNotes = deduplicateVoiceNotes(JSON.parse(localStorage.getItem(STORAGE_KEYS.voiceNotes)) || []);
 let currentAudioDownloadName = "voice-greeting.mp3";
 let isFastSpeed = false;
 let mediaRecorder;
 let audioChunks = [];
 let recordSeconds = 0;
 let recordInterval = null;
+
+function deduplicateVoiceNotes(list) {
+    const seenIds = new Set();
+    const out = [];
+    for (const item of list || []) {
+        if (!item || !item.id || seenIds.has(item.id)) continue;
+        seenIds.add(item.id);
+        out.push(item);
+    }
+    return out;
+}
 
 function setAudioStatus(message) {
     if (!audioDescEl) return;
@@ -668,6 +678,7 @@ function setAudioStatus(message) {
 }
 
 function saveVoiceNotesLocal() {
+    savedVoiceNotes = deduplicateVoiceNotes(savedVoiceNotes);
     safeSetLocalStorage(
         STORAGE_KEYS.voiceNotes,
         savedVoiceNotes.map((v) => ({
@@ -697,11 +708,15 @@ async function resolveAudioSrc(item) {
 async function renderVoiceNotes() {
     if (!voiceNotesList) return;
     voiceNotesList.innerHTML = "";
+    savedVoiceNotes = deduplicateVoiceNotes(savedVoiceNotes);
+
+    let renderedCount = 0;
 
     for (const item of savedVoiceNotes) {
         const src = await resolveAudioSrc(item);
         if (!src) continue;
 
+        renderedCount += 1;
         const card = document.createElement("div");
         card.className = "voice-note-card";
 
@@ -760,12 +775,12 @@ async function renderVoiceNotes() {
         voiceNotesList.appendChild(card);
     }
 
-    if (savedVoiceNotes.length > 0 && audioPlayer && !audioPlayer.getAttribute("src")) {
-        const latestSrc = await resolveAudioSrc(savedVoiceNotes[0]);
-        if (latestSrc) {
-            audioPlayer.src = latestSrc;
-            audioPlayer.playbackRate = isFastSpeed ? 1.25 : 1.0;
-            currentAudioDownloadName = savedVoiceNotes[0].fileName || "voice-greeting.mp3";
+    // Show each uploaded/recorded voice note once in the list instead of duplicating in #audio-player
+    if (audioPlayer) {
+        audioPlayer.hidden = renderedCount > 0;
+        if (renderedCount > 0) {
+            audioPlayer.pause();
+            currentAudioDownloadName = savedVoiceNotes[0]?.fileName || "voice-greeting.mp3";
         }
     }
 }
@@ -784,11 +799,6 @@ async function addVoiceNoteEntry(fileOrBlob, fileName, speaker) {
 
     pendingCloudIds.add(id);
     const savedBlobOk = await saveMediaBlob(dbKey, fileOrBlob);
-    const localUrl = URL.createObjectURL(fileOrBlob);
-    if (audioPlayer) {
-        audioPlayer.src = localUrl;
-        audioPlayer.playbackRate = isFastSpeed ? 1.25 : 1.0;
-    }
     currentAudioDownloadName = fileName;
 
     const createdAt = Date.now();
@@ -801,7 +811,7 @@ async function addVoiceNoteEntry(fileOrBlob, fileName, speaker) {
         createdAt,
     };
 
-    savedVoiceNotes = [entry, ...savedVoiceNotes.filter((v) => v.id !== id)];
+    savedVoiceNotes = deduplicateVoiceNotes([entry, ...savedVoiceNotes.filter((v) => v.id !== id)]);
     saveVoiceNotesLocal();
     await renderVoiceNotes();
 
@@ -815,7 +825,7 @@ async function addVoiceNoteEntry(fileOrBlob, fileName, speaker) {
         entry.url = cloudUrl;
         entry.fileName = finalName;
         currentAudioDownloadName = finalName;
-        savedVoiceNotes = [entry, ...savedVoiceNotes.filter((v) => v.id !== id)];
+        savedVoiceNotes = deduplicateVoiceNotes([entry, ...savedVoiceNotes.filter((v) => v.id !== id)]);
         saveVoiceNotesLocal();
         await renderVoiceNotes();
 
@@ -896,6 +906,7 @@ resetAudioBtn?.addEventListener("click", async () => {
         audioPlayer.pause();
         audioPlayer.removeAttribute("src");
         audioPlayer.load();
+        audioPlayer.hidden = false;
     }
     await renderVoiceNotes();
     await clearCollectionDocs(CLOUD_VOICE_COLLECTION);
@@ -1513,7 +1524,6 @@ function startLiveListeners() {
                 };
             });
 
-            // Preserve any local uploaded item whose blob still exists in IndexedDB
             for (const loc of localList) {
                 if (!mergedList.some((m) => m.id === loc.id) && loc.dbKey) {
                     mergedList.push(loc);
@@ -1624,6 +1634,20 @@ document.addEventListener("click", (event) => {
         lightboxItems = collectLightboxItems();
         showLightboxAt(Math.max(0, lightboxItems.findIndex((x) => x.el === img)));
         lightbox?.classList.add("open");
+    }
+});
+
+document.addEventListener("keydown", (event) => {
+    if (!lightbox?.classList.contains("open")) return;
+    if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        showLightboxAt(lightboxIndex - 1);
+    } else if (event.key === "ArrowRight") {
+        event.preventDefault();
+        showLightboxAt(lightboxIndex + 1);
+    } else if (event.key === "Escape") {
+        event.preventDefault();
+        lightbox.classList.remove("open");
     }
 });
 
