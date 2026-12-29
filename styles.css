@@ -273,6 +273,13 @@ body:not(.locked) .auth-gate {
     cursor: pointer;
 }
 
+.main-photo-caption {
+    margin: 0.35rem 0 0.75rem;
+    color: var(--accent);
+    font-size: 0.92rem;
+    font-weight: 600;
+}
+
 .tribute-text {
     background: var(--surface-elevated);
     border: 1px dashed var(--border);
