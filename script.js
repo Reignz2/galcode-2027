@@ -30,11 +30,17 @@ const lockPageBtn = document.getElementById("lock-page-btn");
 
 function setUnlockedState(unlocked) {
     document.body.classList.toggle("locked", !unlocked);
+    try {
+        if (unlocked) {
+            sessionStorage.setItem(AUTH_SESSION_KEY, "1");
+        } else {
+            sessionStorage.removeItem(AUTH_SESSION_KEY);
+        }
+    } catch (_) {}
+
     if (unlocked) {
-        sessionStorage.setItem(AUTH_SESSION_KEY, "1");
         if (authErrorEl) authErrorEl.hidden = true;
     } else {
-        sessionStorage.removeItem(AUTH_SESSION_KEY);
         if (authPasswordInput) authPasswordInput.value = "";
         setTimeout(() => authPasswordInput?.focus(), 50);
     }
@@ -45,18 +51,25 @@ function isValidPassword(rawValue) {
     return normalized === PAGE_PASSWORD.toLowerCase() || normalized === "galcode";
 }
 
-setUnlockedState(sessionStorage.getItem(AUTH_SESSION_KEY) === "1");
-
-authForm?.addEventListener("submit", (event) => {
-    event.preventDefault();
-    if (isValidPassword(authPasswordInput?.value || "")) {
+function attemptUnlock(event) {
+    if (event) event.preventDefault();
+    const raw = authPasswordInput?.value || "";
+    if (isValidPassword(raw)) {
         setUnlockedState(true);
     } else if (authErrorEl) {
         authErrorEl.hidden = false;
         authPasswordInput?.select();
     }
-});
+}
 
+try {
+    setUnlockedState(sessionStorage.getItem(AUTH_SESSION_KEY) === "1");
+} catch (_) {
+    setUnlockedState(false);
+}
+
+authForm?.addEventListener("submit", attemptUnlock);
+authForm?.querySelector('button[type="submit"]')?.addEventListener("click", attemptUnlock);
 lockPageBtn?.addEventListener("click", () => setUnlockedState(false));
 
 function getCloud() {
